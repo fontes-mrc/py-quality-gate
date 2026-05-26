@@ -1,0 +1,68 @@
+[project]
+name = "py-quality-gate"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/py_quality_gate"]
+
+[dependency-groups]
+dev = [
+    "bandit>=1.9.4",
+    "lizard>=1.22.2",
+    "mutmut>=3.5.0",
+    "pip-audit>=2.10.0",
+    "pytest>=9.0.3",
+    "pytest-cov>=7.1.0",
+    "radon>=6.0.1",
+    "ruff>=0.15.14",
+    "ty>=0.0.39",
+    "vulture>=2.16",
+]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",   # pycodestyle + pyflakes
+    "C90",           # McCabe (cyclomatic complexity)
+    "D",             # pydocstyle (docstrings)
+    "I",             # isort (import sorting)
+    "UP",            # pyupgrade
+    "S",             # flake8-bandit (security)
+    "RUF",           # Ruff-specific rules
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "S607"]  # assert + subprocess calls are idiomatic in tests
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.vulture]
+paths = ["src", "tests"]
+exclude = ["tests/fixtures"]
+
+[tool.mutmut]
+paths_to_mutate = "src/"
+tests_dir = "tests/"
+runner = "python -m pytest -x -q"
+
+[tool.pytest.ini_options]
+addopts = "-v --cov=src --cov-report=term-missing --cov-fail-under=80"
+testpaths = ["tests"]
+
